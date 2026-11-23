@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>上海地铁新票价对比计算器</title>
-<meta name="description" content="上海地铁新票价对比计算器已上线小红书小工具平台，现行 vs 方案一 vs 方案二，多花多少一目了然。" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>上海地铁新票价计算器 · 2026.12.1 施行</title>
+<meta name="description" content="上海地铁 2026 年 12 月 1 日起施行的新票价计算器：3 元起乘，50 公里以上每 15 公里加 1 元。输入起终点即可查询票价、计次票折算与月度通勤成本。" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -13,7 +13,7 @@
     --blue: #2b5cff;
     --orange: #e8842c;
     --green: #7fd0a0;
-    --red: #ff2442;
+    --xhs: #ff2442;
     --text: #f3f6ff;
   }
 
@@ -83,7 +83,7 @@
     text-shadow: 0 0 40px rgba(43,92,255,.30);
   }
   h1 .t1{ font-size: clamp(30px, 9.2vw, 64px); }
-  h1 .t2{ font-size: clamp(21px, 7.6vw, 58px); white-space: nowrap; }
+  h1 .t2{ font-size: clamp(26px, 8.5vw, 62px); white-space: nowrap; }
 
   .sub{
     font-size: clamp(14px, 2.6vw, 20px);
@@ -91,20 +91,22 @@
     color: #ffd9ad;
     letter-spacing: 1px;
     text-wrap: balance;
+    line-height: 1.75;
   }
   .chips{ margin-top:18px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
   .chip{
     padding:6px 18px; border-radius:999px; font-size:14px; font-weight:700;
     border:1px solid rgba(255,255,255,.25);
   }
-  .chip-gray{ background:#8a94a8; color:#101a3a; }
   .chip-blue{ background:var(--blue); color:#fff; }
   .chip-orange{ background:var(--orange); color:#fff; }
+  .chip-green{ background:var(--green); color:#0b2a1c; }
+  .chip-ghost{ background:rgba(255,255,255,.08); color:#cfdcff; }
 
-  /* ===== 公告 / 荣誉播报（可点击） ===== */
+  /* ===== 公告条 ===== */
   .notice{
     margin: 26px auto 0;
-    max-width: 640px;
+    max-width: 660px;
     display:flex; align-items:center; justify-content:center; gap:10px;
     background: rgba(43,92,255,.14);
     border: 1px dashed rgba(125,160,255,.55);
@@ -113,19 +115,13 @@
     font-size: clamp(14px, 2.2vw, 18px);
     font-weight: 700;
     color: #dbe6ff;
-    cursor: pointer;
-    transition: background .2s ease, border-color .2s ease, transform .2s ease;
-  }
-  .notice:hover{
-    background: rgba(43,92,255,.24);
-    border-color: rgba(150,180,255,.85);
-    transform: translateY(-2px);
   }
   .notice-text{
     flex: 1 1 auto;
     min-width: 0;
     line-height: 1.7;
     text-wrap: balance;
+    text-align:left;
   }
   .notice .dot{
     flex:0 0 auto; width:10px; height:10px; border-radius:50%;
@@ -138,215 +134,75 @@
     70%{ box-shadow:0 0 0 12px rgba(127,208,160,0); }
     100%{ box-shadow:0 0 0 0 rgba(127,208,160,0); }
   }
-  .notice .hl-xhs{
-    color: #ff6b81;
-    font-weight: 800;
-    text-shadow: 0 0 14px rgba(255,36,66,.45);
-  }
-  .notice .hl-rank{
-    color: #ffd166;
-    font-weight: 800;
-    text-shadow: 0 0 14px rgba(255,209,102,.45);
-  }
-  .notice .date-tag{
-    display: inline-block;
-    margin-left: 8px;
-    padding: 1px 9px;
-    border-radius: 6px;
-    background: rgba(255,255,255,.10);
-    border: 1px solid rgba(255,255,255,.18);
-    color: #9fb0d0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .5px;
-    vertical-align: 2px;
-    white-space: nowrap;
-  }
-  /* 右侧"可查看"小箭头 */
-  .notice-more{
-    flex:0 0 auto;
-    font-size: 20px;
-    line-height: 1;
-    color: #8fa0c5;
-    transition: color .2s ease, transform .2s ease;
-  }
-  .notice:hover .notice-more{
-    color: #ffd166;
-    transform: translateX(3px);
-  }
 
-  /* ===== 排名弹窗 ===== */
-  .modal{
-    position: fixed; inset: 0;
-    z-index: 99;
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px;
-    visibility: hidden; opacity: 0;
-    transition: opacity .25s ease, visibility .25s ease;
-  }
-  .modal.show{ visibility: visible; opacity: 1; }
-  .modal-mask{
-    position: absolute; inset: 0;
-    background: rgba(4,8,20,.78);
-    backdrop-filter: blur(5px);
-  }
-  .modal-card{
-    position: relative; z-index: 1;
-    width: 100%; max-width: 420px;
-    max-height: 86vh; overflow-y: auto;
-    background: #101a3a;
-    border: 1px solid rgba(255,255,255,.16);
-    border-radius: 20px;
-    padding: 22px 20px 20px;
-    box-shadow: 0 30px 80px rgba(0,0,0,.65);
-    transform: translateY(16px) scale(.97);
-    transition: transform .25s ease;
-    text-align: center;
-  }
-  .modal.show .modal-card{ transform: none; }
-  .modal-close{
-    position: absolute; top: 10px; right: 10px;
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.22);
-    background: rgba(255,255,255,.08);
-    color: #cfe0ff;
-    font-size: 20px; line-height: 1;
-    cursor: pointer;
-    transition: background .2s ease;
-  }
-  .modal-close:hover{ background: rgba(255,255,255,.18); }
-  .modal-title{
-    font-size: 17px;
-    font-weight: 800;
-    color: #fff;
-    letter-spacing: 1px;
-  }
-  .modal-sub{
-    margin-top: 6px;
-    font-size: 12px;
-    color: #9fb0d0;
-    letter-spacing: 1px;
-  }
-  .modal-sub b{ color: #ffd166; }
-  .modal-img-wrap{
-    position: relative;
-    display: block;
-    margin-top: 14px;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.16);
-    background: #0d1531;
-  }
-  .modal-img-wrap img{
-    display: block;
-    width: 100%; height: auto;
-    transition: transform .4s ease;
-  }
-  .modal-img-wrap:hover img{ transform: scale(1.03); }
-  .modal-img-fallback{
-    display: none;
-    align-items: center; justify-content: center;
-    flex-direction: column; gap: 6px;
-    min-height: 220px;
-    padding: 40px 20px;
-    color: #8fa0c5;
-    font-size: 14px; font-weight: 700;
-  }
-  .modal-img-fallback small{ font-size: 11px; font-weight: 400; color: #6d7fa3; }
-  .modal-img-hint{
-    position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 22px 12px 9px;
-    background: linear-gradient(transparent, rgba(0,0,0,.8));
-    color: #ffd166;
-    font-size: 12px; font-weight: 700;
-    letter-spacing: 1px;
-    pointer-events: none;
-  }
-  .modal-link{
-    display: flex; align-items: center; gap: 8px;
-    margin-top: 12px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: rgba(43,92,255,.12);
-    border: 1px solid rgba(90,130,255,.42);
-    color: #9db9ff;
-    font-size: 12px;
-    text-decoration: none;
-    word-break: break-all;
-    text-align: left;
-    transition: background .2s ease;
-  }
-  .modal-link:hover{ background: rgba(43,92,255,.24); }
-  .modal-link svg{ flex: 0 0 auto; }
-
-  /* ===== 小红书入口链接（主按钮） ===== */
-  .cta{
-    margin: 16px auto 0;
+  /* ===== 主按钮（网页版） ===== */
+  .cta-main{
+    margin: 24px auto 0;
     display:flex; align-items:center; gap:16px;
     max-width: 560px;
     padding: 16px 22px;
     border-radius: 20px;
     text-decoration:none;
     color:#fff;
-    background: linear-gradient(135deg,#ff5c7a 0%, var(--red) 55%, #d1153a 100%);
-    box-shadow: 0 12px 34px rgba(255,36,66,.38), inset 0 1px 0 rgba(255,255,255,.35);
+    background: linear-gradient(135deg,#4f8cff 0%, var(--blue) 55%, #1d4ed8 100%);
+    box-shadow: 0 12px 34px rgba(43,92,255,.38), inset 0 1px 0 rgba(255,255,255,.35);
     transition: transform .25s ease, box-shadow .25s ease;
     text-align:left;
   }
-  .cta:hover{
+  .cta-main:hover{
     transform: translateY(-4px);
-    box-shadow: 0 18px 44px rgba(255,36,66,.5), inset 0 1px 0 rgba(255,255,255,.35);
+    box-shadow: 0 18px 44px rgba(43,92,255,.5), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .cta-icon{
+  .cta-main-icon{
     flex:0 0 auto;
     width:58px; height:58px; border-radius:50%;
-    background:#fff;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
     display:flex; align-items:center; justify-content:center;
-    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    box-shadow: 0 4px 14px rgba(0,0,0,.15);
   }
-  .cta-text{ flex:1 1 auto; display:flex; flex-direction:column; gap:4px; min-width: 0; }
-  .cta-text strong{ font-size: clamp(15px, 2.6vw, 20px); letter-spacing:1px; }
-  .cta-text small{ font-size:13px; opacity:.9; letter-spacing:1px; }
-  .cta-arrow{ flex:0 0 auto; display:flex; }
-  .cta:hover .cta-arrow{ animation: nudge .6s infinite alternate; }
+  .cta-main-text{ flex:1 1 auto; display:flex; flex-direction:column; gap:4px; min-width: 0; }
+  .cta-main-text strong{ font-size: clamp(16px, 2.8vw, 22px); letter-spacing:1px; }
+  .cta-main-text small{ font-size:13px; opacity:.9; letter-spacing:1px; }
+  .cta-main-arrow{ flex:0 0 auto; display:flex; }
+  .cta-main:hover .cta-main-arrow{ animation: nudge .6s infinite alternate; }
   @keyframes nudge{ from{ transform:translateX(0);} to{ transform:translateX(5px);} }
 
-  /* ===== 本工具介绍（次级按钮） ===== */
-  .cta2{
-    margin: 12px auto 0;
+  /* ===== 次按钮（小红书） ===== */
+  .cta-sub{
+    margin: 14px auto 0;
     display:flex; align-items:center; gap:14px;
     max-width: 560px;
-    padding: 13px 20px;
+    padding: 14px 20px;
     border-radius: 18px;
     text-decoration:none;
-    color:#cfe0ff;
-    background: rgba(43,92,255,.10);
-    border: 1px solid rgba(90,130,255,.45);
-    backdrop-filter: blur(6px);
-    transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+    color:#ffd7dd;
+    background: rgba(255,36,66,.10);
+    border: 1px solid rgba(255,36,66,.45);
+    transition: transform .25s ease, background .25s ease, border-color .25s ease;
     text-align:left;
   }
-  .cta2:hover{
+  .cta-sub:hover{
     transform: translateY(-3px);
-    background: rgba(43,92,255,.20);
-    box-shadow: 0 10px 26px rgba(43,92,255,.28);
+    background: rgba(255,36,66,.16);
+    border-color: rgba(255,36,66,.7);
   }
-  .cta2-icon{
+  .cta-sub-icon{
     flex:0 0 auto;
-    width:46px; height:46px; border-radius:50%;
-    background: rgba(43,92,255,.28);
+    width:46px; height:46px; border-radius:14px;
+    background: rgba(255,36,66,.18);
+    border: 1px solid rgba(255,36,66,.35);
     display:flex; align-items:center; justify-content:center;
   }
-  .cta2-text{ flex:1 1 auto; display:flex; flex-direction:column; gap:3px; min-width:0; }
-  .cta2-text strong{ font-size: clamp(14px, 2.4vw, 17px); letter-spacing:1px; color:#eaf1ff; }
-  .cta2-text small{ font-size:12px; color:#9fb4e6; letter-spacing:1px; }
-  .cta2-arrow{ flex:0 0 auto; display:flex; }
+  .cta-sub-text{ flex:1 1 auto; display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .cta-sub-text strong{ font-size: clamp(15px, 2.5vw, 19px); letter-spacing:1px; }
+  .cta-sub-text small{ font-size:12px; opacity:.78; letter-spacing:.5px; }
+  .cta-sub-arrow{ flex:0 0 auto; display:flex; opacity:.8; }
 
   /* ===== 应用截图 ===== */
   .poster{
-    margin: 28px auto 0;
-    max-width: 480px;
+    margin: 30px auto 0;
+    max-width: 400px;
     border-radius: 26px;
     overflow: hidden;
     border: 1px solid rgba(255,255,255,.18);
@@ -367,7 +223,7 @@
   /* ===== 更新日志 ===== */
   .changelog{
     margin: 40px auto 0;
-    max-width: 640px;
+    max-width: 680px;
     text-align: left;
     background: rgba(255,255,255,.04);
     border: 1px solid rgba(255,255,255,.08);
@@ -397,14 +253,11 @@
     color: #95a5c8;
     letter-spacing: 0.5px;
   }
+  .changelog-text b{ color: #c9d8f5; font-weight: 800; }
   .changelog-text .num{
     color: var(--green);
     font-weight: 800;
     margin-right: 6px;
-  }
-  .changelog-text .ver{
-    color: #ffb46b;
-    font-weight: 700;
   }
   .changelog-history{
     margin-top: 10px;
@@ -432,8 +285,23 @@
     margin-top: 34px;
     font-size: 13px;
     color:#8fa0c5;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
+    line-height: 1.9;
   }
+  footer .src{ color:#6f80a3; font-size:12px; letter-spacing:.5px; }
+
+  /* ===== 提示 toast ===== */
+  .toast{
+    position: fixed; left:50%; bottom:36px;
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(15,23,42,.94);
+    border: 1px solid rgba(255,255,255,.14);
+    color:#e8eeff; font-size:13px; font-weight:600;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; pointer-events:none; transition: opacity .2s, transform .2s;
+    z-index: 99; max-width: 86vw; text-align:center;
+  }
+  .toast.on{ opacity:1; transform: translateX(-50%) translateY(0); }
 
   /* ===== 移动端适配 ===== */
   @media (max-width: 520px){
@@ -448,25 +316,20 @@
     .notice{ padding: 12px 16px; gap: 8px; align-items: flex-start; }
     .notice .dot{ margin-top: 7px; }
     .notice-text{ font-size: 14px; }
-    .notice .date-tag{ margin-left: 4px; font-size: 10px; }
-    .notice-more{ margin-top: 2px; }
-    .cta{ padding: 14px 16px; gap: 12px; }
-    .cta-icon{ width: 46px; height: 46px; }
-    .cta-icon svg{ width: 27px; height: 27px; }
-    .cta-text{ gap: 3px; }
-    .cta-text strong{ font-size: 15px; letter-spacing: 0; }
-    .cta-text small{ font-size: 12px; letter-spacing: 0; }
-    .cta-arrow svg{ width: 22px; height: 22px; }
-    .cta2{ padding: 12px 14px; gap: 10px; }
-    .cta2-icon{ width: 40px; height: 40px; }
-    .cta2-icon svg{ width: 20px; height: 20px; }
-    .cta2-text strong{ font-size: 14px; letter-spacing: 0; }
-    .cta2-text small{ font-size: 11px; letter-spacing: 0; }
-    .cta2-arrow svg{ width: 18px; height: 18px; }
+    .cta-main{ padding: 14px 16px; gap: 12px; }
+    .cta-main-icon{ width: 48px; height: 48px; }
+    .cta-main-icon svg{ width: 26px; height: 26px; }
+    .cta-main-text{ gap: 3px; }
+    .cta-main-text strong{ font-size: 17px; letter-spacing: 0; }
+    .cta-main-text small{ font-size: 12px; letter-spacing: 0; }
+    .cta-main-arrow svg{ width: 22px; height: 22px; }
+    .cta-sub{ padding: 12px 14px; gap: 10px; }
+    .cta-sub-icon{ width: 40px; height: 40px; border-radius: 12px; }
+    .cta-sub-icon svg{ width: 22px; height: 22px; }
+    .cta-sub-text strong{ font-size: 16px; letter-spacing: 0; }
+    .cta-sub-text small{ font-size: 11px; }
     .poster{ border-radius: 20px; }
     .changelog{ padding: 16px 18px; }
-    .modal{ padding: 16px; }
-    .modal-card{ padding: 18px 14px 14px; }
   }
 </style>
 </head>
@@ -491,97 +354,62 @@
 <div class="page">
 
   <header>
-    <span class="badge">上海地铁 · 智能工具</span>
+    <span class="badge">2026.12.1 起施行</span>
     <h1>
       <span class="t1">上海地铁</span>
-      <span class="t2">新票价对比计算器</span>
+      <span class="t2">新票价计算器</span>
     </h1>
     <p class="sub">
-      <span class="nw">现行</span> vs <span class="nw">方案一</span> vs <span class="nw">方案二，</span><br class="br-m"><span class="nw">多花多少一目了然</span>
+      <span class="nw">3 元起乘</span> · <span class="nw">50 公里后每 15 公里 +1 元</span> · <span class="nw">满 90 元 9 折</span>
     </p>
     <div class="chips">
-      <span class="chip chip-gray">现行</span>
-      <span class="chip chip-blue">方案一</span>
-      <span class="chip chip-orange">方案二</span>
+      <span class="chip chip-blue">最短路计价</span>
+      <span class="chip chip-green">计次票四档</span>
+      <span class="chip chip-orange">月度成本分析</span>
     </div>
   </header>
 
-  <!-- 荣誉播报（点击弹出排名弹窗） -->
-  <p class="notice" id="rankNotice" role="button" tabindex="0" title="点击查看榜单截图与排名链接">
+  <!-- 公告条 -->
+  <p class="notice">
     <span class="dot"></span>
-    <span class="notice-text">🏆 本应用荣登<span class="hl-xhs">小红书</span>小工具官方Vibecoding作品频道查询工具类<span class="hl-rank">第1名</span><span class="date-tag">截止20260915</span></span>
-    <span class="notice-more" aria-hidden="true">›</span>
+    <span class="notice-text">依上海地铁 2026-11-23 公告，新票价与配套优惠 12 月 1 日起施行，计价口径已同步更新。</span>
   </p>
 
-  <!-- 排名弹窗 -->
-  <div class="modal" id="rankModal" aria-hidden="true">
-    <div class="modal-mask" data-close></div>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-label="小红书vibecoding作品排行榜">
-      <button class="modal-close" data-close aria-label="关闭">×</button>
-      <h3 class="modal-title">🏆 小红书 Vibecoding 作品排行榜</h3>
-      <p class="modal-sub">查询工具类 · <b>第 1 名</b> · 3万人累计使用</p>
-
-      <!-- 点击截图跳转排名网页 -->
-      <a class="modal-img-wrap" href="https://cowork.xiaohongshu.com/s/vibe-app-rank" target="_blank" rel="noopener noreferrer">
-        <!-- 请将榜单截图保存为 rank-screenshot.png，与 index.html 同目录 -->
-        <img src="rank-screenshot.png" alt="小红书vibecoding作品排行榜 查询工具类第1名 截图"
-             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-        <div class="modal-img-fallback">
-          榜单截图未加载
-          <small>请将截图保存为 rank-screenshot.png 并放在 index.html 同目录</small>
-        </div>
-        <span class="modal-img-hint">点击截图跳转榜单页面 ↗</span>
-      </a>
-
-      <!-- 点击链接跳转排名网页 -->
-      <a class="modal-link" href="https://cowork.xiaohongshu.com/s/vibe-app-rank" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#9db9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-        </svg>
-        https://cowork.xiaohongshu.com/s/vibe-app-rank
-      </a>
-    </div>
-  </div>
-
-  <!-- 小红书工具入口（主按钮） -->
-  <a class="cta" target="_blank" rel="noopener noreferrer"
-     href="https://www.xiaohongshu.com/s/poster?bgimg=https%3A%2F%2Fsns-redskillhub-s1.xhscdn.com%2Fred_app_image%2F1040g4m8324u96cafji605o6d9m7gbtj9s3qtsn8%3Fsign%3Db8db42014031270aa07c64294daac3ee%26t%3D6c839992&amp;xhsshare=&amp;appuid=60cd4d8f000000000101f669&amp;apptime=1789027857&amp;deeplink=xhsdiscover%3A%2F%2FminiTool%2F6a929a78ee1dff0015044bed%3Fsource%3Dh5%26page_key%3D28%26xhsMpScreenMode%3Dfull%26share_id%3Dd6e95caa7e1941cebdfed6df231fbffb%26share_channel%3Dcopy_link">
-    <span class="cta-icon" aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="34" height="34">
-        <rect x="14" y="5" width="36" height="41" rx="9" fill="#ff2442"/>
-        <rect x="21" y="13" width="18" height="13" rx="3.5" fill="#ffffff"/>
-        <circle cx="24" cy="36" r="3.6" fill="#ffd166"/>
-        <circle cx="40" cy="36" r="3.6" fill="#ffd166"/>
-        <path d="M22 46 L15 58 M42 46 L49 58" stroke="#ff2442" stroke-width="5" stroke-linecap="round"/>
+  <!-- 主入口：网页版计算器 -->
+  <a class="cta-main" href="https://sh-metro-fare-66047.app.workbuddy.host/app/" id="appLink">
+    <span class="cta-main-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="3"/>
+        <path d="M7 9h4M7 13h3M7 17h6"/>
+        <path d="M15.5 9.5h1.5M15.5 13.5h1.5M15.5 17h1.5"/>
       </svg>
     </span>
-    <span class="cta-text">
-      <strong>上海地铁新票价对比计算器</strong>
-      <small>小红书小工具 · 点击立即使用</small>
+    <span class="cta-main-text">
+      <strong>打开网页版计算器</strong>
+      <small>选起终点即出票价 · 计次票择优 · 月度通勤成本</small>
     </span>
-    <span class="cta-arrow" aria-hidden="true">
+    <span class="cta-main-arrow" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12h13M13 6l6 6-6 6"/>
       </svg>
     </span>
   </a>
 
-  <!-- 本工具介绍（次级按钮，跳转 new.html） -->
-  <a class="cta2" href="new.html">
-    <span class="cta2-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#9db9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-        <path d="M9 7h7M9 11h7"/>
+  <!-- 次入口：小红书 -->
+  <a class="cta-sub" href="#" id="xhsLink" data-pending="1">
+    <span class="cta-sub-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ff2442" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7.5h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/>
+        <path d="M4 7.5 7 4h10l3 3.5"/>
+        <path d="M9 12h6M9 15.5h4"/>
       </svg>
     </span>
-    <span class="cta2-text">
-      <strong>本工具介绍</strong>
-      <small>功能特色 · 计价口径 · 使用说明</small>
+    <span class="cta-sub-text">
+      <strong>在小红书使用</strong>
+      <small>收录在同名笔记里，站内直接打开</small>
     </span>
-    <span class="cta2-arrow" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9db9ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <span class="cta-sub-arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ff8fa0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12h13M13 6l6 6-6 6"/>
       </svg>
     </span>
@@ -589,53 +417,66 @@
 
   <!-- 应用截图 -->
   <figure class="poster">
-    <img src="app-screenshot.png"
-         alt="上海地铁新票价对比计算器 计算结果截图"
-         onerror="this.style.display='none';this.nextElementSibling.hidden=false;">
-    <div class="fallback" hidden>上海地铁<br>新票价对比计算器</div>
+    <img src="./shot.png" alt="上海地铁新票价计算器 查询结果截图" loading="lazy">
   </figure>
 
-  <!-- V1.9.9 更新日志 -->
+  <!-- 本次新增 -->
   <div class="changelog">
-    <h3 class="changelog-title">V1.9.9 更新日志</h3>
+    <h3 class="changelog-title">V2.0.0 · 本次更新</h3>
     <p class="changelog-text">
-      <span class="num">①</span> 附件1对照表差异自动高亮：方案一/方案二与现行不同的乘距单元格自动高亮（<span class="ver">方案一=琥珀底橙棕加粗</span>、<span class="ver">方案二=浅绿底绿色加粗</span>，与现行相同不加高亮），差异一眼可辨；<br>
-      <span class="num">②</span> 月度/年度花费对比显示优化：表格与满额三卡增加间距、表头与费用数字字号加大加粗、"基准/费用少"小标签与月度/年度增减文字字号调小、增减信息改两行（月度/年度）防窄屏溢出。
+      <span class="num">①</span> <b>换新票价口径</b>：起乘价 3 元 / 0–4 公里，后续 4·4·4·7·7·10·10 公里，50 公里以上每 15 公里加 1 元，官方「乘距-票价」13 档逐点对齐；<br>
+      <span class="num">②</span> <b>计次票扩为四档</b>：新增 35 次档，45 / 60 / 90 次同步保留，组合自动择优；满额优惠门槛由 100 元下调至 90 元；<br>
+      <span class="num">③</span> <b>逐区间站间距明细</b>：按实际路径列出每段线路、起终站、实测站距与累计里程；<br>
+      <span class="num">④</span> <b>通勤成本分析</b>：月度 / 年度按「按次原价 → 满额优惠 → 计次票 → 最优方案」四档展开，直接给出月省 / 年省；<br>
+      <span class="num">⑤</span> <b>最佳省钱方案</b>：一句话给结论，并给出地铁与公交换乘合计的月度支出。
     </p>
     <p class="changelog-text changelog-history">
-      <span class="hist-tag">历史更新</span>保存常用、工作日自动计算（含 2026 年国定假调休）、满额/计次票/月度年度自动联动、计次票组合择优、数据分离、百度实测优先、票价按最短路、环线取较短方向、系数校准、涨红跌绿、图表点按交互。
+      <span class="hist-tag">历史更新</span>保存常用、工作日自动计算（含 2026 年国定假调休）、百度实测优先、最短路计价、环线取较短方向、系数校准、图表点按交互、数据与逻辑分离。
     </p>
   </div>
 
-  <footer>计算结果仅供参考</footer>
+  <footer>
+    计算结果仅供参考<br>
+    <span class="src">计价口径依据上海地铁 2026-11-23 公告；不含磁浮线、金山铁路、市域机场线</span>
+  </footer>
 
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-  (function(){
-    var modal  = document.getElementById('rankModal');
-    var notice = document.getElementById('rankNotice');
-    function openModal(){
-      modal.classList.add('show');
-      modal.setAttribute('aria-hidden','false');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeModal(){
-      modal.classList.remove('show');
-      modal.setAttribute('aria-hidden','true');
-      document.body.style.overflow = '';
-    }
-    notice.addEventListener('click', openModal);
-    notice.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openModal(); }
+(function(){
+  /* 统一保留分享码：单独分享 /app/ 时也能直接打开 */
+  var appLink = document.getElementById('appLink');
+  var sc = '';
+  try {
+    var q = new URLSearchParams(window.location.search);
+    sc = q.get('sharecode') || '';
+  } catch (e) {
+    var m = /[?&]sharecode=([^&]+)/.exec(window.location.search);
+    sc = m ? decodeURIComponent(m[1]) : '';
+  }
+  if (appLink && sc) {
+    appLink.href = './app/?sharecode=' + encodeURIComponent(sc);
+  }
+
+  var btn = document.getElementById('xhsLink');
+  var tip = document.getElementById('toast');
+  var timer = null;
+  function toast(msg){
+    tip.textContent = msg;
+    tip.classList.add('on');
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(function(){ tip.classList.remove('on'); }, 2600);
+  }
+  if(btn && btn.getAttribute('data-pending') === '1'){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      toast('小红书入口正在更新，可先使用网页版计算器');
     });
-    modal.addEventListener('click', function(e){
-      if(e.target.closest('[data-close]')) closeModal();
-    });
-    document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape') closeModal();
-    });
-  })();
+  }
+})();
 </script>
+
 </body>
 </html>
