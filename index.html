@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>上海地铁新票价计算器 · 2026.12.1 施行</title>
-<meta name="description" content="上海地铁 2026 年 12 月 1 日起施行的新票价计算器：3 元起乘，50 公里以上每 15 公里加 1 元。输入起终点即可查询票价、计次票折算与月度通勤成本。" />
+<title>上海地铁通勤方案模拟器 · 2026.12.1 施行</title>
+<meta name="description" content="上海地铁通勤方案模拟器，适配 2026 年 12 月 1 日起施行的新票价：3 元起乘，50 公里以上每 15 公里加 1 元。输入起终点即可查询票价、计次票折算与月度通勤成本。" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -135,40 +135,7 @@
     100%{ box-shadow:0 0 0 0 rgba(127,208,160,0); }
   }
 
-  /* ===== 主按钮（网页版） ===== */
-  .cta-main{
-    margin: 24px auto 0;
-    display:flex; align-items:center; gap:16px;
-    max-width: 560px;
-    padding: 16px 22px;
-    border-radius: 20px;
-    text-decoration:none;
-    color:#fff;
-    background: linear-gradient(135deg,#4f8cff 0%, var(--blue) 55%, #1d4ed8 100%);
-    box-shadow: 0 12px 34px rgba(43,92,255,.38), inset 0 1px 0 rgba(255,255,255,.35);
-    transition: transform .25s ease, box-shadow .25s ease;
-    text-align:left;
-  }
-  .cta-main:hover{
-    transform: translateY(-4px);
-    box-shadow: 0 18px 44px rgba(43,92,255,.5), inset 0 1px 0 rgba(255,255,255,.35);
-  }
-  .cta-main-icon{
-    flex:0 0 auto;
-    width:58px; height:58px; border-radius:50%;
-    background: rgba(255,255,255,.15);
-    border: 1px solid rgba(255,255,255,.3);
-    display:flex; align-items:center; justify-content:center;
-    box-shadow: 0 4px 14px rgba(0,0,0,.15);
-  }
-  .cta-main-text{ flex:1 1 auto; display:flex; flex-direction:column; gap:4px; min-width: 0; }
-  .cta-main-text strong{ font-size: clamp(16px, 2.8vw, 22px); letter-spacing:1px; }
-  .cta-main-text small{ font-size:13px; opacity:.9; letter-spacing:1px; }
-  .cta-main-arrow{ flex:0 0 auto; display:flex; }
-  .cta-main:hover .cta-main-arrow{ animation: nudge .6s infinite alternate; }
-  @keyframes nudge{ from{ transform:translateX(0);} to{ transform:translateX(5px);} }
-
-  /* ===== 次按钮（小红书） ===== */
+  /* ===== 入口按钮（小红书） ===== */
   .cta-sub{
     margin: 14px auto 0;
     display:flex; align-items:center; gap:14px;
@@ -290,19 +257,6 @@
   }
   footer .src{ color:#6f80a3; font-size:12px; letter-spacing:.5px; }
 
-  /* ===== 提示 toast ===== */
-  .toast{
-    position: fixed; left:50%; bottom:36px;
-    transform: translateX(-50%) translateY(12px);
-    background: rgba(15,23,42,.94);
-    border: 1px solid rgba(255,255,255,.14);
-    color:#e8eeff; font-size:13px; font-weight:600;
-    padding:10px 18px; border-radius:999px;
-    opacity:0; pointer-events:none; transition: opacity .2s, transform .2s;
-    z-index: 99; max-width: 86vw; text-align:center;
-  }
-  .toast.on{ opacity:1; transform: translateX(-50%) translateY(0); }
-
   /* ===== 移动端适配 ===== */
   @media (max-width: 520px){
     .page{ padding: 40px 16px 48px; }
@@ -316,13 +270,6 @@
     .notice{ padding: 12px 16px; gap: 8px; align-items: flex-start; }
     .notice .dot{ margin-top: 7px; }
     .notice-text{ font-size: 14px; }
-    .cta-main{ padding: 14px 16px; gap: 12px; }
-    .cta-main-icon{ width: 48px; height: 48px; }
-    .cta-main-icon svg{ width: 26px; height: 26px; }
-    .cta-main-text{ gap: 3px; }
-    .cta-main-text strong{ font-size: 17px; letter-spacing: 0; }
-    .cta-main-text small{ font-size: 12px; letter-spacing: 0; }
-    .cta-main-arrow svg{ width: 22px; height: 22px; }
     .cta-sub{ padding: 12px 14px; gap: 10px; }
     .cta-sub-icon{ width: 40px; height: 40px; border-radius: 12px; }
     .cta-sub-icon svg{ width: 22px; height: 22px; }
@@ -357,7 +304,7 @@
     <span class="badge">2026.12.1 起施行</span>
     <h1>
       <span class="t1">上海地铁</span>
-      <span class="t2">新票价计算器</span>
+      <span class="t2">通勤方案模拟器</span>
     </h1>
     <p class="sub">
       <span class="nw">3 元起乘</span> · <span class="nw">50 公里后每 15 公里 +1 元</span> · <span class="nw">满 90 元 9 折</span>
@@ -375,28 +322,8 @@
     <span class="notice-text">依上海地铁 2026-11-23 公告，新票价与配套优惠 12 月 1 日起施行，计价口径已同步更新。</span>
   </p>
 
-  <!-- 主入口：网页版计算器 -->
-  <a class="cta-main" href="https://sh-metro-fare-66047.app.workbuddy.host/app/?sharecode=J4SXLE42OE" id="appLink">
-    <span class="cta-main-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="4" width="18" height="16" rx="3"/>
-        <path d="M7 9h4M7 13h3M7 17h6"/>
-        <path d="M15.5 9.5h1.5M15.5 13.5h1.5M15.5 17h1.5"/>
-      </svg>
-    </span>
-    <span class="cta-main-text">
-      <strong>打开网页版计算器</strong>
-      <small>选起终点即出票价 · 计次票择优 · 月度通勤成本</small>
-    </span>
-    <span class="cta-main-arrow" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 12h13M13 6l6 6-6 6"/>
-      </svg>
-    </span>
-  </a>
-
-  <!-- 次入口：小红书 -->
-  <a class="cta-sub" href="#" id="xhsLink" data-pending="1">
+  <!-- 入口：小红书 -->
+  <a class="cta-sub" href="https://www.xiaohongshu.com/s/poster?bgimg=https%3A%2F%2Fsns-redskillhub-s1.xhscdn.com%2Fred_app_image%2F1040g4m83287gofu17g605o6d9m7gbtj98ahu158%3Fsign%3D12115bbbebb9934164b4179c31115cfd%26t%3D6cef5ca1&amp;xhsshare=&amp;appuid=60cd4d8f000000000101f669&amp;apptime=1796090144&amp;deeplink=xhsdiscover%3A%2F%2FminiTool%2F6b0a33300eddc300154e1942%3Fsource%3Dh5%26page_key%3D28%26xhsMpScreenMode%3Dfull%26share_id%3Dcc6456e863f2452fa67abf273d8337a6%26share_channel%3Dcopy_link" id="xhsLink">
     <span class="cta-sub-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ff2442" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 7.5h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/>
@@ -417,7 +344,7 @@
 
   <!-- 应用截图 -->
   <figure class="poster">
-    <img src="./shot.png" alt="上海地铁新票价计算器 查询结果截图" loading="lazy">
+    <img src="./metro.jpg" alt="上海地铁通勤方案模拟器 通勤日历截图" loading="lazy">
   </figure>
 
   <!-- 本次新增 -->
@@ -441,28 +368,6 @@
   </footer>
 
 </div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-(function(){
-  var btn = document.getElementById('xhsLink');
-  var tip = document.getElementById('toast');
-  var timer = null;
-  function toast(msg){
-    tip.textContent = msg;
-    tip.classList.add('on');
-    if(timer) clearTimeout(timer);
-    timer = setTimeout(function(){ tip.classList.remove('on'); }, 2600);
-  }
-  if(btn && btn.getAttribute('data-pending') === '1'){
-    btn.addEventListener('click', function(e){
-      e.preventDefault();
-      toast('小红书入口正在更新，可先使用网页版计算器');
-    });
-  }
-})();
-</script>
 
 </body>
 </html>
